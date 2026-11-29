@@ -7,10 +7,10 @@ The server is `server.py` (`MCPServer("listing")`, mcp 2.3.0), registered in `.m
 ### Tools
 | Tool | No-key tests | What happened when Claude Code called it |
 |---|---|---|
-| `find_images` | 8 tests (11 cases): schema as specified, a match newest first with no paths, `limit` caps the list, wrong type (`limit: "five"`) is an error and the function did not run, out of range (`limit` 50 and 0, `product` empty and 81 characters) is an error and the function did not run, no match is `found: false`, no store yet is `found: false`, store unreadable is an error result | _TODO after the Claude Code session (step 6): what the model asked, what came back_ |
+| `find_images` | 9 tests (12 cases): schema as specified, a match newest first with no paths, `limit` caps the list, one unreadable record is skipped (from the review of PR #11), wrong type (`limit: "five"`) is an error and the function did not run, out of range (`limit` 50 and 0, `product` empty and 81 characters) is an error and the function did not run, no match is `found: false`, no store yet is `found: false`, store unreadable is an error result | _TODO after the Claude Code session (step 6): what the model asked, what came back_ |
 | `request_generation` | 6 tests (10 cases): schema as specified, wrong type (`variations: "two"`) is an error and nothing recorded, out of range (`variations` 9 and 0, a 200-character name, 301-character details, a blank color) is an error and nothing recorded, a brief naming a person is a normal `rejected` result and nothing recorded, pending file not writable is an error result, **side effect:** a valid request makes no network connection, never calls the generator, saves no image, records one pending line, and the key never appears in the result | _TODO after the Claude Code session: did the host ask permission, what the model told the seller_ |
 
-Full suite: `python -m pytest` → 142 passed, 1 skipped (the billed `live` test, no key in the environment).
+Full suite: `python -m pytest` → 143 passed, 1 skipped (the billed `live` test, no key in the environment).
 
 Each test file passed on its own, but in the full suite all 21 MCP tests first failed with `RuntimeError: Cannot run the event loop while another loop is running`. The Playwright browser tests run first and leave an event loop running in the main thread. Fix: `run_async` in `tests/conftest.py` runs each client session on a fresh loop in its own thread (commit "Server tests: run each MCP session on its own event loop").
 

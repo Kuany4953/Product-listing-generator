@@ -44,7 +44,7 @@ def _records(storage: Path) -> list[dict]:
             continue
         try:
             out.append(json.loads(meta.read_text()))
-        except (ValueError, UnicodeDecodeError):
+        except (OSError, ValueError):                     # UnicodeDecodeError is a ValueError
             log.warning("skipping unreadable record %s", meta.name)
     return out
 
