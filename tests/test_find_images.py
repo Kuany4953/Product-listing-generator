@@ -112,6 +112,18 @@ def test_no_store_yet_is_a_normal_result(storage):
     assert not result.is_error and result.structured_content["found"] is False
 
 
+def test_one_unreadable_record_is_skipped_not_the_whole_search(storage):
+    kept = save(storage, "2026-11-01T10:00:00+00:00")
+    locked = storage / f"{save(storage, '2026-11-02T10:00:00+00:00')}.json"
+    locked.chmod(0)
+    try:
+        result = call("find_images", {"product": "basket"})
+    finally:
+        locked.chmod(0o644)
+    assert not result.is_error
+    assert [i["id"] for i in result.structured_content["images"]] == [kept]
+
+
 def test_unreadable_store_is_an_error_result_the_model_can_act_on(env, tmp_path):
     blocked = tmp_path / "not-a-folder"
     blocked.write_text("a file where the image store should be")
