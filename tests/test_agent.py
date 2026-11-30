@@ -4,6 +4,7 @@ Each test scripts what the model "does" and checks what the program did about it
 "Week 10: the agent", Proof). The runs go through run_async (tests/conftest.py) because the
 browser tests leave an event loop running in the main thread.
 """
+import ast
 import copy
 import inspect
 import json
@@ -81,8 +82,10 @@ def test_one_tool_call_then_an_answer():
 
 
 def test_the_agent_discovers_the_tools_and_does_not_import_the_server():
-    source = Path(agent.__file__).read_text()
-    assert "import server" not in source and "from server" not in source
+    tree = ast.parse(Path(agent.__file__).read_text())
+    imported = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+    assert not imported & {"server", "app"}          # the tools come only through the protocol
     assert agent.READ_ONLY == {"find_images"}
 
 
