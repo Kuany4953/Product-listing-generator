@@ -1,8 +1,8 @@
 # Intent: Listing Agent (Team Project 2)
 
-**Status:** Draft
+**Status:** Approved
 **Author:** Kuany Kuany
-**Approved by:** _(name, date)_
+**Approved by:** Jeevan Gowda Kumaraswamy, 2026-11-30 (GitHub review on PR #11)
 
 ## Problem
 In Team Project 1 a seller fills in a form and the page generates and critiques images. A seller who works with a coding agent or a chat assistant cannot use that page from there. Every generated image also costs money, even when a suitable image for the same product already exists.

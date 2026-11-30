@@ -330,7 +330,7 @@ and `/api/critique` responses.
 Also tested: the score is computed in code and ignores any `score` the model sends; missing and invented requirements are reported; a non-UUID id returns 404; provenance metadata is present in a saved PNG and JPEG; disagreements between two critics are listed.
 
 ## Team Project 2: the MCP server
-**Status:** Draft. **Approved by:** _(name, date)_
+**Status:** Approved. **Approved by:** Jeevan Gowda Kumaraswamy, 2026-11-30 (GitHub review on PR #11)
 
 `intent/listing-agent.md` describes the task. The server is `server.py` at the repository root, built with the `mcp` SDK version 2 (`MCPServer` from `mcp.server`). It imports `app.brief`, `app.screener` and `app.store`, so the brief rules, the whole-word screener and the UUID check are the same as TP1's, not copies. It runs over stdio, started by the host. Nothing is printed to stdout, and logging goes to stderr.
 
