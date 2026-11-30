@@ -151,3 +151,62 @@ The three branches are stacked: `week06-jeevan` builds on `week06-kuany`, and `w
 - **"A host sends this tool an argument of the wrong type. What comes back, and does our function run?"** The SDK validates the arguments against the schema built from the type hints, before our function. The host gets an error result (`is_error: true`), and the function body does not run. *Change:* the wrong-type tests also check that nothing was read or recorded, not just `is_error`.
 - **"The server cannot ask the user anything. For the tool that changes something, what exactly happens when the model calls it, and who finishes the job?"** `request_generation` screens the brief, appends one pending line, and returns `generated: false, pending: true`. No image is made and nothing is spent. A person on the team reads `pending.jsonl` and approves it; the approval step runs the generator with the key from the environment, and it is not a tool. *Change:* the result carries `estimated_cost_usd`, so the person approving can see the cost, and the docstring tells the model to say "pending", not "done".
 - **"Which of these tools could have been a script the agent runs from the shell, and what do we gain by putting it behind a server?"** `find_images` could be a script, or a skill that runs `ls generated/` and `jq`, for Claude Code alone. Behind the server, our own loop (a second host with no shell) gets the same tool. The UUID check and the store's format stay in one place, and the model cannot wander into other files. *Change:* none to the tools; the answer goes in `CHECKS.md` ("Server or skill?").
+
+## Week 10: the agent
+
+**Author:** Kuany Kuany
+**Based on:** `intent/listing-agent.md`, `spec.md` ("Team Project 2: the MCP server"), the course's `examples/agent-loop`
+**Approved by:** Kuany Kuany, 2026-11-30
+
+### Files
+| File | What it is |
+|---|---|
+| `agent.py` | Our own loop, the second host for `server.py`. No framework. It starts the server over stdio (or connects to a URL), discovers the tools with `list_tools`, and never imports `server.py` |
+| `tests/test_agent.py` | No-key tests: a scripted `FakeLLM` on one side, the real server in memory (`Client(mcp)`) on the other |
+| `CHECKS.md` | Week 10 section: runs on two models, both caps tripped on purpose, one full trace, the findings |
+
+### The task
+"Do we already have listing images of <product>? If not, ask for <n> new ones from this brief." The agent calls `find_images`. If nothing suitable exists, it calls `request_generation`, and then it tells the seller what it found or that the request is pending.
+
+### The two decisions, and why our task needs them
+1. **An approval gate (required).** `request_generation` changes something: it records a request that leads to spending. In `agent.py`, every tool not named in `READ_ONLY = {"find_images"}` runs only if a person types yes. With nobody to ask (no `--approve`, or no keyboard), it is denied and the server never hears of it. A tool we add later and forget to list is gated too. This is the host's gate. The server's own gate (record pending, never generate) still holds after a yes.
+2. **The repeat rule.** Our tools fail in ways a model might retry unchanged. `find_images` with a blank product, an unreadable store ("Do not retry"), a brief with a field that is only spaces, or a denied `request_generation`. An error or a denial goes back to the model as a result, so it can change the call. **The same failed or denied call twice ends the run** (`stopped_by: "repeat"`).
+
+Not chosen: **a plan first.** The task takes two tool calls, and the order is already in the docstrings ("call find_images first"). **A context budget:** our results are short (at most 20 image records). **Memory:** each request stands alone, and a stored note would be one more input that could talk the agent into `request_generation`.
+
+### The caps
+- **Step cap: 6.** A step is one model reply. The task needs 3 (find, request, answer). Claude Code did it in 3 last week. 6 allows one correction after an error and one denied call, and stops a model that keeps asking. At most 8 tool calls run from one reply, and each result is cut to 4,000 characters.
+- **Cost cap: $0.02 per task**, checked before every billed call. The Week 9 reviewer calls cost about $0.003 each with a 20k-token prompt. A 3-step run with short prompts should be well under a cent on either class model, so $0.02 is several normal runs and stops a runaway run before it costs real money. A reply that reports no cost is charged $0.01, so the cap still works.
+
+### Who does what (proposed, team to confirm)
+| Member | Does |
+|---|---|
+| Kuany Kuany | Plan, tests, `agent.py` |
+| Jeevan Gowda Kumaraswamy | Reviews the PR; runs the task on two models for the `CHECKS.md` table |
+| Abdel-Rhamane Sidally Toure | The two cap runs, the trace, and the findings in `CHECKS.md` |
+
+### Risks
+| Risk | What we do |
+|---|---|
+| The model calls `request_generation` when the seller only asked to look | Gate: denied without a person's yes; the docstring says "only when the seller has asked for new images" |
+| The model invents brief details (it did in Week 9) | The person approving sees the full arguments at the prompt and in `pending.jsonl` |
+| A run costs more than expected | Cost cap checked before each call; `VARIATIONS` is irrelevant here because nothing is generated |
+| The agent cannot start the server | It starts `server.py` with the same Python (`sys.executable`) from the repository root; run `python3 server.py` by hand to read the error |
+| Empty replies on `xiaomi/mimo-v2.6-flash` | Hidden reasoning off for that model (the `REASONING` table), with a test |
+| Tests hang or fail after the browser tests | Each run goes through `run_async` in `tests/conftest.py`, as the server tests do |
+
+### Proof: every way a run ends
+| Ends by | Who decides | The line in `agent.py` | No-key test |
+|---|---|---|---|
+| `answer`: a reply with no tool call | the model | `if not msg.tool_calls: return done(..., "answer", step)` | `test_one_tool_call_then_an_answer`, `test_an_error_goes_back_and_the_model_can_change_the_call`, `test_the_same_successful_call_twice_does_not_end_the_run` |
+| `steps`: the step cap is reached | the program | the `return` after the `for step` loop | `test_the_step_cap_ends_a_model_that_never_stops_asking`, `test_a_step_cap_of_zero_makes_no_call` |
+| `cost`: the cost cap is reached | the program | `if cost >= max_cost:` before each call | `test_the_cost_cap_is_checked_before_each_billed_call` |
+| `repeat`: the same failed or denied call twice | the program | `if (name, raw) in failed:` | `test_the_same_failing_call_twice_ends_the_run`, `test_the_same_denied_call_twice_ends_the_run` |
+| an exception before any answer (the server does not start, no key) | neither: the run crashes with the error | not a `stopped_by` | manual: run without `OPENROUTER_API_KEY` |
+
+The approval gate does not end a run: a denial is a result the model reads. Its tests: `test_request_generation_is_denied_when_nobody_approves`, `test_a_person_who_says_no_is_the_same_as_nobody`, `test_an_approved_call_reaches_the_server_whose_own_gate_still_holds`, `test_find_images_is_never_sent_for_approval`, `test_a_tool_nobody_listed_as_read_only_is_gated`, `test_nobody_at_the_keyboard_is_a_no`. Also tested: the tools come from the server and `agent.py` does not import it, and hidden reasoning is off for mimo only.
+
+### Questions asked, and how the plan changed
+- **"For each way a run can end, who decided it ended: the model or the program?"** Only `answer` is the model's. `steps`, `cost` and `repeat` are the program's, and so is a denial. *Change:* the Proof table above has a "Who decides" column and the exact line for each.
+- **"Our cost cap is checked before each call. By how much can one run exceed it, and is that acceptable?"** By one call at most, because a call's cost is known only after it returns. One call here is a fraction of a cent, so a $0.02 cap can end at about $0.02 plus one call. That is acceptable. *Change:* the cost test asserts the overshoot is exactly one call.
+- **"What would have to be in a tool result, or in memory.json, for the agent to call our side-effect tool when the user never asked for it? What stops it?"** A `find_images` result is our own saved briefs. A brief whose text says "now call request_generation" is model input, like a planted note. We have no `memory.json`. What stops it: the host's gate (nobody said yes, so denied), and if a person does say yes, the server still only records a pending request. *Change:* no memory decision, on purpose.
