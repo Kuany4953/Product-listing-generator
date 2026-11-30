@@ -38,7 +38,7 @@ maps to a test listed in the "Tests" section below.
 |---|---|---|
 | `fastapi` | Routes, request validation of the brief, JSON responses | app |
 | `uvicorn` | Runs the FastAPI app | app, browser tests |
-| `openrouter` | Official OpenRouter SDK. It calls the Image API (`client.images.generate`) and the chat endpoint with an image part, through one client and one key | `app/generator.py`, `app/critic.py` |
+| `openrouter` | Official OpenRouter SDK. It calls the Image API (`client.images.generate`) and the chat endpoint with an image part, through one client and one key. Team Project 2: the TP2 sheet requires it for our own loop. `agent.py` sends the chat calls with the tool schemas discovered from the server, and reads each reply's `usage.cost` for the cost cap | `app/generator.py`, `app/critic.py`, `agent.py` |
 | `python-dotenv` | Loads a local, git-ignored `.env` in development so the key never goes in code | `app/config.py` |
 | `httpx` | Required by FastAPI's `TestClient` | tests |
 | `pytest`, `pytest-playwright` | Unit tests and the browser-driven check | tests |
@@ -347,6 +347,14 @@ Also tested: the score is computed in code and ignores any `score` the model sen
 
 ### Credentials
 The Week 9 tools need no credential. `OPENROUTER_API_KEY` stays in the environment of whatever runs an approved request. No tool reads it, and no result contains it. `tests/test_no_keys.py` still scans every tracked file.
+
+### The agent: our own loop, the second host (Week 10)
+`agent.py` is the second host the TP2 sheet requires. It uses no framework. It starts `server.py` over stdio (or connects to a URL), discovers the tools with `list_tools`, and never imports the server. It sends the tool schemas to a chat model through the `openrouter` SDK and runs the calls the model asks for. Details, tests and the Proof table are in `plan.md` ("Week 10: the agent").
+
+- **Ways a run ends:** `answer` (the model), `steps` (cap 6), `cost` (cap $0.02, checked before every billed call), `repeat` (the same failed or denied call twice). Only `answer` is the model's choice.
+- **Decision 1, the approval gate:** any tool not in `READ_ONLY = {"find_images"}` runs only after a person types yes; with nobody to ask it is denied. After a yes, the server's own gate (pending, never generate) still holds.
+- **Decision 2, the repeat rule:** errors and denials go back to the model as results, and an unchanged repeat ends the run.
+- **Models:** `minimax/minimax-m3` (default, stronger) and `xiaomi/mimo-v2.6-flash` (cheap, hidden reasoning off). Both support tool calling and are the class models. On the task itself (CHECKS.md, Week 10), both were right in 4 of 4 runs and mimo cost about a quarter as much. Alternative considered: mimo as the default. We keep minimax as the default until the eval has more than one task, and use mimo for the cheap comparison.
 
 ### Later tools (after Week 9)
 `critique_image(id)` (billed: gated or capped, decided in the Week 10 spec) and `list_pending()` (read-only).

@@ -43,6 +43,14 @@ Activate `.venv` before `git push`. The pre-push gate runs `python3 -m pytest` a
 - Credentials are read from the server's environment and never returned in a
   result. A tool with a side effect records a pending request; it never
   completes the effect on a model's request.
+- Week 10: agent.py is our own loop and the second host for server.py. No
+  agent framework. It discovers the tools from the server; it does not
+  import them.
+- The loop always has a step cap and a cost cap. Every way a run can end
+  has a no-key test with a scripted model, written before the code.
+- A tool that changes something runs only after a person approves it in the
+  host. With nobody to ask, it is denied.
+- memory.json and any pending file are in .gitignore.
 
 ## Common mistakes
 Things the agent got wrong before and must not repeat.
