@@ -38,7 +38,7 @@ maps to a test listed in the "Tests" section below.
 |---|---|---|
 | `fastapi` | Routes, request validation of the brief, JSON responses | app |
 | `uvicorn` | Runs the FastAPI app | app, browser tests |
-| `openrouter` | Official OpenRouter SDK. It calls the Image API (`client.images.generate`) and the chat endpoint with an image part, through one client and one key | `app/generator.py`, `app/critic.py` |
+| `openrouter` | Official OpenRouter SDK. It calls the Image API (`client.images.generate`) and the chat endpoint with an image part, through one client and one key. Team Project 2: the TP2 sheet requires it for our own loop. `agent.py` sends the chat calls with the tool schemas discovered from the server, and reads each reply's `usage.cost` for the cost cap | `app/generator.py`, `app/critic.py`, `agent.py` |
 | `python-dotenv` | Loads a local, git-ignored `.env` in development so the key never goes in code | `app/config.py` |
 | `httpx` | Required by FastAPI's `TestClient` | tests |
 | `pytest`, `pytest-playwright` | Unit tests and the browser-driven check | tests |

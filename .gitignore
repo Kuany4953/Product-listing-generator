@@ -7,6 +7,7 @@
 # generated at runtime
 generated/
 pending.jsonl
+memory.json
 
 # Python and tools
 __pycache__/
