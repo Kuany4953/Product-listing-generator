@@ -211,3 +211,14 @@ def test_bad_arguments_come_back_as_an_error_and_the_run_goes_on(raw):
     r = go(llm)
     assert r["stopped_by"] == "answer"
     assert tool_results(llm)[0].startswith("ERROR: bad arguments")
+
+
+def test_calls_past_the_per_reply_limit_are_not_run_but_each_still_gets_an_answer(monkeypatch):
+    monkeypatch.setattr(agent, "MAX_CALLS", 2)
+    many = [call("find_images", {"product": f"basket {i}"}, id=f"c{i}") for i in range(3)]
+    reply = NS(choices=[NS(message=NS(content=None, tool_calls=many))], usage=NS(cost=0.0001))
+    llm = FakeLLM(reply, says("ok"))
+    go(llm)
+    answered = [m["tool_call_id"] for m in llm.sent[-1]["messages"] if m["role"] == "tool"]
+    assert answered == ["c0", "c1", "c2"]          # every request has a result
+    assert tool_results(llm)[2].startswith("NOT RUN") and not tool_results(llm)[1].startswith("NOT RUN")
