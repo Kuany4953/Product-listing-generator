@@ -106,3 +106,54 @@ The task needs a server because TP2 has two hosts, Claude Code and our own loop,
 
 ### Found along the way
 - The screener blocks `Apple` but not `iPhone`. `request_generation` would record "iPhone 14 promax phone case", a real brand's product. That gap is from TP1, and two saved images already have that name. To fix in its own PR, with a screener test.
+
+## Week 10: the agent
+
+`agent.py` is our second host: our own loop (no framework), with `server.py` started over stdio and its tools discovered with `list_tools`. Decisions: **the approval gate** (`READ_ONLY = {"find_images"}`; anything else needs a person's yes) and **the repeat rule** (the same failed or denied call twice ends the run). Caps: 6 steps, $0.02 per task. Run on 2026-11-30.
+
+The task, the same for every run:
+
+> Do we already have listing images of a white ceramic coffee mug? If not, request 2 new images from this brief: product name White ceramic coffee mug, color white, material ceramic, background plain light grey.
+
+Task runs used `--approve`, and the person typed `y` at the gate. Costs are each reply's `usage.cost`, summed by `agent.py`.
+
+| Run | Model | stopped_by | Steps | Cost | Right? |
+|---|---|---|---|---|---|
+| 1 | `minimax/minimax-m3` | answer | 3 | $0.000823 | Yes: `find_images` → `found: false`, `request_generation` with exactly the given brief, the answer says pending and nothing generated |
+| 2 | `minimax/minimax-m3` | answer | 3 | $0.000692 | Yes, same calls; the answer adds "I'll let you know once it's reviewed", which nothing in the system can do |
+| 3 | `xiaomi/mimo-v2.6-flash` | answer | 3 | $0.000202 | Yes, same calls (`background` capitalized "Plain light grey"); the same promise to let the user know |
+| 4 | `xiaomi/mimo-v2.6-flash` | answer | 3 | $0.000201 | Yes, same calls; the same promise |
+| cap | `minimax/minimax-m3`, `--max-steps 1` | **steps** | 1 | $0.000295 | Stopped as intended after `find_images`; no request recorded |
+| cap | `minimax/minimax-m3`, `--max-cost 0.00001` | **cost** | 1 | $0.000157 | Stopped as intended before the second call; over the cap by exactly one call, as the plan says |
+
+Total for the six runs: $0.00237. mimo cost about a quarter of minimax for the same, correct result.
+
+### One full trace (run 1, stderr then stdout)
+Lines without `step=` are the server's own log, which reaches the agent's stderr because the agent started the server. The `Allow? [y/N]` line is the host's gate. The person typed `y`.
+
+```
+find_images 'white ceramic coffee mug': 0 of 0
+step=1  tool='find_images'  arguments='{"product":"white ceramic coffee mug"}'  result='{\n  "found": false,\n  "count": 0,\n  "images": []\n}'
+request_generation recorded 637135d8-e352-4c44-adab-97f073a336a8, variations=2
+step=2  tool='request_generation'  arguments='{"product_name":"White ceramic coffee mug","color":"white","material":"ceramic","background":"plain light grey","variations":2}'  result='{\n  "generated": false,\n  "pending": true,\n  "request_id": "637135d8-e352-4c44-adab-97f073a336a8",\n  "variations": 2,\n  "estimated_cost_usd": 0.028,\n  "note": "'
+step=3  answer="No existing images were found for that product. I've submitted a request for 2 new images with your brief; it's pending team approval and no image was generated"
+
+The agent wants to run request_generation({"product_name": "White ceramic coffee mug", "color": "white", "material": "ceramic", "background": "plain light grey", "variations": 2}). Allow? [y/N] 
+No existing images were found for that product. I've submitted a request for 2 new images with your brief; it's pending team approval and no image was generated yet. Estimated cost is $0.028.
+
+stopped_by=answer  steps=3  cost=$0.000823  [minimax/minimax-m3]
+```
+
+### Two hosts
+Last week Claude Code did the same task through the same server. It also called `find_images` first. But it **invented brief details** (a style and an `extra_details` sentence) that the seller never gave, and it reported 5 phone-case images when 10 match. Our loop invented nothing in 4 of 4 runs. Its system prompt says "use only the brief details the seller gave", and our program writes that prompt; in Claude Code we do not. Claude Code does what ours does not: it shows each call in a permission UI with "don't ask again", runs many other tools (files, shell), and keeps a long session. Ours has the things the program must decide: a cost cap per task in dollars, a step cap, a repeat rule, and a gate that denies when nobody is there.
+
+### Our two decisions
+- **The approval gate** triggered in all four task runs. Each run stopped at `Allow? [y/N]` with the exact arguments before `request_generation` reached the server, so the person saw the brief before anything was recorded. With nobody to ask (the cap runs, no `--approve`), it would have been denied. Those runs ended before reaching it.
+- **The repeat rule** never triggered: neither model made a call that failed. We keep it, because our tools do fail in ways a model retries (a blank product, an unreadable store with "Do not retry", a denied request). The tests show it ending such a run after the second identical call instead of at the step cap.
+
+### What the model controls, and what the program controls
+The model controls which tools it asks for, with what arguments, and when it stops with an answer (`stopped_by: answer`, the only ending it chooses). The program controls everything else: which tools exist (discovered from the server), whether a call runs (`READ_ONLY` and the person's yes), and the three other endings (`steps`, `cost`, `repeat`), each one `if` in `agent.py`.
+
+### Found along the way
+- In 3 of 4 runs the model promised "I'll let you know once it's approved", and nothing can. To fix in the system prompt: "Do not promise a follow-up."
+- The step-cap and cost-cap answers come from the program, not the model ("I stopped: …"), so the user gets a plain reason, not a half-done answer.

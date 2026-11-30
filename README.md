@@ -57,4 +57,6 @@ Running total from the OpenRouter Activity page (one key for the whole team). Un
 | 2026-10-31 | App development: all tests use fakes, no billed calls | $0.00 |
 | 2026-10-31 | Kuany's Week 6 lab image set: 7 images (6 FLUX at $0.014, 1 Gemini at $0.0336) and 11 critiques on minimax and mimo | $0.124 |
 | 2026-10-31 | Reviewing agent on `week06-kuany`: 5 runs, 3 of them minimax hitting its token limit with no answer | $0.029 |
-| | **Running total** (OpenRouter key usage, checked 2026-10-31) | **$0.153** |
+| 2026-11-29 | TP2 Week 9: reviewing agent on PR #11, 2 runs on mimo; Claude Code session with the server (minimax, on orclaude, not itemized here) | $0.006 |
+| 2026-11-30 | TP2 Week 10: `agent.py` task runs, 2 on minimax and 2 on mimo, plus the 2 cap runs (`CHECKS.md`) | $0.002 |
+| | **Running total** (TP1 checked 2026-10-31; TP2 lines from each reply's reported cost) | **$0.161** |
