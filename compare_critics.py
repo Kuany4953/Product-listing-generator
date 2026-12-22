@@ -59,8 +59,12 @@ def evidence(result, requirement):
 
 
 def main(critic=None):
-    critic = critic or MeteredCritic(os.environ["OPENROUTER_API_KEY"])
     manifest = json.loads((ROOT / "images" / "manifest.json").read_text())
+    no_color = [m["name"] for m in manifest
+                if not any(r.endswith(" is navy blue") for r in m["requirements"])]
+    if no_color:                                  # checked before any billed call
+        raise SystemExit(f"no 'is navy blue' requirement to swap in: {', '.join(no_color)}")
+    critic = critic or MeteredCritic(os.environ["OPENROUTER_API_KEY"])
     rows = []
     for model in MODELS:
         for item in manifest:

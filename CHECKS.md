@@ -19,6 +19,13 @@ minimax/minimax-m3       basket-05-lifestyle  ok=True  wrong_caught=True  json_f
 ```
 (cost and secs are per image, i.e. two critiques.)
 
+**How the spec table is computed** (sums over the rows of `comparison.json`, 10 critiques per model):
+
+| Model | ok | wrong caught | JSON failures | Cost per critique | Seconds per critique |
+|---|---|---|---|---|---|
+| `xiaomi/mimo-v2.6-flash` | 3 | 5 | 0 | $0.002029 / 10 = $0.00020 | 24.2 s / 10 = 2.42 s |
+| `minimax/minimax-m3` | 4 | 5 | 0 | $0.008149 / 10 = $0.00081 | 14.5 s / 10 = 1.45 s |
+
 **Unmet items, with the models' evidence:**
 - mimo 01: "two leather handles" ("a single brown leather strap handle arched across the top, not two"), and "plain white background".
 - mimo 04: "plain white background".
@@ -27,7 +34,10 @@ minimax/minimax-m3       basket-05-lifestyle  ok=True  wrong_caught=True  json_f
 **Checked by eye:**
 - 01 does have one handle, so both models are right.
 - The 01 and 04 backgrounds are a light grey-white gradient with a shadow, so the background call is ambiguous in the requirement.
-- 04 has an arched handle plus a separate strap (three pieces), and both models said "two handles", so both are wrong. The second critic cannot flag what both models get wrong in the same way.
+- 04 has an arched handle plus a separate strap (three pieces), and both models said "two handles", so both are wrong. The models' evidence for "The basket has two leather handles" on 04, both marked met:
+  - mimo: "There are two brown straps attached to the rim, appearing to be leather handles."
+  - minimax: "Two brown leather handles are visible arching over the top of the basket."
+  - The second critic cannot flag what both models get wrong in the same way.
 - On the wrong brief, all 10 critiques marked red as unmet, with evidence such as "The basket is dark blue (navy), not red."
 
 The table and the decision are in spec.md, "Model comparison".
