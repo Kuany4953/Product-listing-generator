@@ -57,3 +57,19 @@ def test_the_wrong_brief_swaps_only_the_color_and_is_caught(tmp_path, monkeypatc
     assert len(chat.sent) == 2                                          # one right, one wrong brief: bounded
     assert "The weave is red" in chat.sent[1]["messages"][0]["content"][0]["text"]
     assert rows[0]["ok"] is True and rows[0]["wrong_caught"] is True
+
+
+def test_a_manifest_entry_without_a_color_item_stops_before_any_call(tmp_path, monkeypatch):
+    (tmp_path / "images").mkdir()
+    manifest = [{"name": "b", "file": "b.jpg", "media_type": "image/jpeg",
+                 "requirements": ["A leather handle is visible"]}]
+    (tmp_path / "images" / "manifest.json").write_text(json.dumps(manifest))
+    critic, chat = metered()
+    monkeypatch.setattr(compare_critics, "ROOT", tmp_path)
+    try:
+        compare_critics.main(critic)
+    except SystemExit as exc:
+        assert "b" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+    assert chat.sent == []                                              # nothing billed
