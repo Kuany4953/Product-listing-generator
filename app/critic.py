@@ -6,6 +6,7 @@ the same checklist; where the two disagree, the result says so. Scores come from
 critique_parser, never from the model's text.
 """
 import base64
+import logging
 
 from app.critique_parser import build_checklist, check, disagreements, extract_json
 
@@ -14,6 +15,7 @@ from app.critique_parser import build_checklist, check, disagreements, extract_j
 REASONING = {"xiaomi/mimo-v2.6-flash": {"effort": "none"}}
 MAX_TOKENS = 1500
 TRIES = 2
+log = logging.getLogger(__name__)
 
 PROMPT = """You are checking a generated product listing image against the seller's brief.
 Answer every item below with true or false, strictly from what is visible in the image.
@@ -65,7 +67,11 @@ def run_critique(asker, settings, image: bytes, media_type: str, brief) -> dict:
     out = {"status": "ok", "model": settings.critique_model, **checked, "disagreements": [],
            "second_model": settings.second_critique_model, "second_status": "off"}
     if settings.second_critique_model:
-        second = critique_image(asker, settings.second_critique_model, image, media_type, requirements)
+        try:
+            second = critique_image(asker, settings.second_critique_model, image, media_type, requirements)
+        except Exception as exc:                  # API error or timeout: the first result still stands
+            log.warning("second critic failed: %s", type(exc).__name__)
+            second = None
         if second is None:
             out["second_status"] = "unavailable"
         else:

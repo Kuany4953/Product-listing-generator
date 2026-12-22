@@ -81,6 +81,27 @@ def test_second_critic_unavailable_still_shows_the_first(env):
     assert body["status"] == "ok" and body["second_status"] == "unavailable" and body["disagreements"] == []
 
 
+class SecondCriticRaises(FakeCritic):
+    """The second model's call fails with an API error or timeout, not a bad reply."""
+
+    def ask(self, model, image, media_type, prompt):
+        if model == SECOND:
+            self.calls.append({"model": model})
+            raise TimeoutError("second critic timed out")
+        return super().ask(model, image, media_type, prompt)
+
+
+def test_second_critic_api_error_still_shows_the_first(env):
+    # spec.md, "Second critic": if the second critic is unavailable, the first critic's result is still shown.
+    # Found by the reviewing agent on PR #7: an exception in the second call used to discard the first.
+    client, _, image_id = setup(env, {})
+    critic = SecondCriticRaises({MAIN: [good(unmet=[REQS[1]])]})
+    main.app.dependency_overrides[main.get_critic] = lambda: critic
+    body = critique(client, image_id).json()
+    assert body["status"] == "ok" and body["second_status"] == "unavailable"
+    assert body["unmet"] == [REQS[1]] and body["disagreements"] == []
+
+
 def test_second_critic_can_be_turned_off(env):
     env.setenv("SECOND_CRITIQUE_MODEL", "")
     client, critic, image_id = setup(env, {MAIN: [good()]})
