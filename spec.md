@@ -286,14 +286,19 @@ your brief only and may be wrong."
 ### Model comparison (cheap vs. strong, on a real task)
 The task is to critique the Week 6 lab's five navy-basket images, which are real FLUX output for this project's own prompt family, plus one deliberately wrong test brief. The checklist and the code checker are the same for both models. The cheaper model is `xiaomi/mimo-v2.6-flash`, the stronger one is `minimax/minimax-m3`, and per-critique cost comes from `usage.cost`.
 
-Results: **filled in from the run recorded in Kuany's `week06/CHECKS.md`, see the table below.**
+Results: run on 2026-12-22 with `compare_critics.py` (the app's own `critique_image()` and checker), recorded in CHECKS.md, raw output in `comparison.json`. Each image was critiqued twice per model: once against its real requirements from `images/manifest.json`, and once with a wrong brief, the same requirements with the color changed from navy blue to red. That makes 10 critiques per model.
 
 | Model | Images ok / 5 | Wrong-brief mistakes caught | JSON failures | Cost per critique | Seconds per critique |
 |---|---|---|---|---|---|
-| `xiaomi/mimo-v2.6-flash` (cheap) | | | | | |
-| `minimax/minimax-m3` (stronger) | | | | | |
+| `xiaomi/mimo-v2.6-flash` (cheap) | 3 (02, 03, 05) | 5 / 5 | 0 / 10 | $0.00020 | 2.4 |
+| `minimax/minimax-m3` (stronger) | 4 (02, 03, 04, 05) | 5 / 5 | 0 / 10 | $0.00081 | 1.5 |
 
-**Decision:** minimax is the critic and mimo the checker, unless the results show mimo catches as much, in which case we would swap them to save cost.
+What the failures were, checked against the images by eye:
+- **01 front, both models: "two leather handles" unmet. Both right.** The basket has one arched handle.
+- **01 and 04, mimo only: "plain white background" unmet. Spec ambiguity, not a misread.** The background is a light grey-white studio gradient with a soft shadow. minimax calls that plain white, and mimo does not. The requirement does not say which is meant.
+- **04 angle, both models: "two leather handles" met. Both wrong (misread).** The image shows an arched handle plus a separate strap, three pieces. Neither model caught it, and the code cannot either, because both models agree. This is the limit of the two-critic design.
+
+**Decision:** minimax stays the critic and mimo the second model. By the rule above, mimo caught as much: the same 5/5 wrong colors and the same 01 handle, at a quarter of the cost. But its two extra failures would tell a seller that a correct white background is wrong, and in the Week 6 lab mimo read a misprinted tag as the correct word. minimax is also faster here. The cost difference is $0.0006 per critique. Revisit if the background requirement is made precise ("pure white #FFFFFF" vs. "light studio background").
 
 ## API endpoints
 | Method and path | Body | Returns |

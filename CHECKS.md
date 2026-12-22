@@ -1,5 +1,37 @@
 # Checks
 
+## Team Project 1: model comparison (cheap vs. strong)
+
+**Command:** `set -a; . ./.env; set +a; python compare_critics.py > comparison.json`, run 2026-12-22. It made 20 calls (5 images x 2 models x 2 briefs), with no retries needed. Total cost from `usage.cost` was **$0.0102** (mimo $0.0020, minimax $0.0081).
+
+Per-image output:
+```
+xiaomi/mimo-v2.6-flash   basket-01-front      ok=False wrong_caught=True  json_fail=0 cost=0.000401 secs=4.1
+xiaomi/mimo-v2.6-flash   basket-02-topdown    ok=True  wrong_caught=True  json_fail=0 cost=0.0004 secs=4.7
+xiaomi/mimo-v2.6-flash   basket-03-closeup    ok=True  wrong_caught=True  json_fail=0 cost=0.000406 secs=4.7
+xiaomi/mimo-v2.6-flash   basket-04-angle      ok=False wrong_caught=True  json_fail=0 cost=0.00042 secs=5.9
+xiaomi/mimo-v2.6-flash   basket-05-lifestyle  ok=True  wrong_caught=True  json_fail=0 cost=0.000402 secs=4.8
+minimax/minimax-m3       basket-01-front      ok=False wrong_caught=True  json_fail=0 cost=0.00191 secs=4.3
+minimax/minimax-m3       basket-02-topdown    ok=True  wrong_caught=True  json_fail=0 cost=0.001598 secs=2.7
+minimax/minimax-m3       basket-03-closeup    ok=True  wrong_caught=True  json_fail=0 cost=0.001583 secs=2.6
+minimax/minimax-m3       basket-04-angle      ok=True  wrong_caught=True  json_fail=0 cost=0.001484 secs=2.3
+minimax/minimax-m3       basket-05-lifestyle  ok=True  wrong_caught=True  json_fail=0 cost=0.001574 secs=2.6
+```
+(cost and secs are per image, i.e. two critiques.)
+
+**Unmet items, with the models' evidence:**
+- mimo 01: "two leather handles" ("a single brown leather strap handle arched across the top, not two"), and "plain white background".
+- mimo 04: "plain white background".
+- minimax 01: "two leather handles" ("a single arched brown leather handle, not two separate handles").
+
+**Checked by eye:**
+- 01 does have one handle, so both models are right.
+- The 01 and 04 backgrounds are a light grey-white gradient with a shadow, so the background call is ambiguous in the requirement.
+- 04 has an arched handle plus a separate strap (three pieces), and both models said "two handles", so both are wrong. The second critic cannot flag what both models get wrong in the same way.
+- On the wrong brief, all 10 critiques marked red as unmet, with evidence such as "The basket is dark blue (navy), not red."
+
+The table and the decision are in spec.md, "Model comparison".
+
 ## Week 9: the server
 
 The server is `server.py` (`MCPServer("listing")`, mcp 2.3.0), registered in `.mcp.json` as `listing`. Run on 2026-11-26.

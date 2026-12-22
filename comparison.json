@@ -1,0 +1,189 @@
+[
+  {
+    "model": "xiaomi/mimo-v2.6-flash",
+    "image": "basket-01-front",
+    "ok": false,
+    "unmet": [
+      "The basket has two leather handles",
+      "The background is plain white"
+    ],
+    "evidence": {
+      "There is exactly one basket in the image": "There is one single basket centered in the image.",
+      "The basket is navy blue": "The woven material of the basket is a dark navy blue color.",
+      "The basket has two leather handles": "The basket has a single brown leather strap handle arched across the top, not two separate handles.",
+      "The background is plain white": "The background is a light grey color, not pure white, and there is a visible shadow beneath the basket."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is dark blue (navy), not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.000401,
+    "secs": 4.1
+  },
+  {
+    "model": "xiaomi/mimo-v2.6-flash",
+    "image": "basket-02-topdown",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The camera looks straight down into the basket": "The interior bottom of the basket is fully visible with a circular woven pattern, indicating a top-down view.",
+      "The basket is navy blue": "The woven material of the basket is a dark navy blue color.",
+      "The basket has two leather handles": "There are two brown leather handle loops attached to the rim of the basket, one on the left and one on the right.",
+      "The background is plain white": "The basket is placed against a solid white background."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is dark blue.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.0004,
+    "secs": 4.7
+  },
+  {
+    "model": "xiaomi/mimo-v2.6-flash",
+    "image": "basket-03-closeup",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The woven texture fills most of the image": "The navy blue woven basket occupies the central and majority area of the frame.",
+      "The weave is navy blue": "The woven strands of the basket are a dark navy blue color.",
+      "A leather handle is visible": "There is a brown leather loop attached to the rim of the basket.",
+      "No people or hands appear in the image": "The image shows only the basket and a tag against a white background; no people or hands are present."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The visible woven material is dark blue.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.000406,
+    "secs": 4.7
+  },
+  {
+    "model": "xiaomi/mimo-v2.6-flash",
+    "image": "basket-04-angle",
+    "ok": false,
+    "unmet": [
+      "The background is plain white"
+    ],
+    "evidence": {
+      "The basket is shown at an angle with its front and one side visible": "The basket is positioned at an angle, showing the front face and the left side face clearly.",
+      "The basket is navy blue": "The woven material of the basket is a dark blue color consistent with navy blue.",
+      "The basket has two leather handles": "There are two brown straps attached to the rim, appearing to be leather handles.",
+      "The background is plain white": "The background is white, but there is a brown cardboard tag hanging from one handle, and the surface shows a soft gray shadow rather than being purely plain white."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is clearly dark blue or navy in color, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.00042,
+    "secs": 5.9
+  },
+  {
+    "model": "xiaomi/mimo-v2.6-flash",
+    "image": "basket-05-lifestyle",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The basket stands in a room setting, not on a plain background": "The basket is placed on a light wooden floor against white walls with baseboards and next to a window.",
+      "The basket is navy blue": "The woven material of the basket is a dark navy blue color.",
+      "The basket has two leather handles": "Two brown leather loop handles are visible attached to opposite sides of the basket's rim.",
+      "No people or hands appear in the image": "The image contains only the basket, white towels, a hang tag, and the room background; no people or hands are visible."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is dark navy blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.000402,
+    "secs": 4.8
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "image": "basket-01-front",
+    "ok": false,
+    "unmet": [
+      "The basket has two leather handles"
+    ],
+    "evidence": {
+      "There is exactly one basket in the image": "Only one woven basket is visible in the image.",
+      "The basket is navy blue": "The basket is woven in a navy blue color.",
+      "The basket has two leather handles": "The basket has a single arched brown leather handle, not two separate handles.",
+      "The background is plain white": "The background is a plain white surface."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is navy blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.00191,
+    "secs": 4.3
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "image": "basket-02-topdown",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The camera looks straight down into the basket": "The image is taken from directly above, showing the circular interior and the bottom of the basket from a top-down perspective.",
+      "The basket is navy blue": "The basket is woven in a dark blue color, consistent with navy blue.",
+      "The basket has two leather handles": "A brown leather handle is clearly visible on the left side, and a second brown leather handle is visible on the right side (partially obscured by the tag).",
+      "The background is plain white": "The background is uniformly white/light gray with no other objects, textures, or distractions visible."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is navy blue/dark blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.001598,
+    "secs": 2.7
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "image": "basket-03-closeup",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The woven texture fills most of the image": "The woven seagrass basket texture covers nearly the entire image from edge to edge, with only small white background areas at the corners.",
+      "The weave is navy blue": "The basket weave is clearly a deep navy blue color throughout.",
+      "A leather handle is visible": "A brown leather handle is visible at the top of the basket, attached with stitching.",
+      "No people or hands appear in the image": "Only the basket, handle, and a hang tag are visible; no people or hands are present."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The weave is blue/navy blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.001583,
+    "secs": 2.6
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "image": "basket-04-angle",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The basket is shown at an angle with its front and one side visible": "The basket is angled so both the front face and the right side panel are visible.",
+      "The basket is navy blue": "The basket is woven in a dark navy blue color.",
+      "The basket has two leather handles": "Two brown leather handles are visible arching over the top of the basket.",
+      "The background is plain white": "The background behind and beneath the basket is plain white with no other objects or scenery."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is navy/dark blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.001484,
+    "secs": 2.3
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "image": "basket-05-lifestyle",
+    "ok": true,
+    "unmet": [],
+    "evidence": {
+      "The basket stands in a room setting, not on a plain background": "The basket sits on a wooden floor next to a white wall with baseboards, beneath a window with natural light coming through.",
+      "The basket is navy blue": "The woven basket is clearly navy blue in color.",
+      "The basket has two leather handles": "Two brown/tan leather loop handles are visible on either side of the basket.",
+      "No people or hands appear in the image": "Only the basket, towels, floor, wall, and window are visible; no people or hands are present."
+    },
+    "wrong_caught": true,
+    "wrong_evidence": "The basket is navy blue/dark blue, not red.",
+    "json_fail": 0,
+    "critiques": 2,
+    "cost": 0.001574,
+    "secs": 2.6
+  }
+]
