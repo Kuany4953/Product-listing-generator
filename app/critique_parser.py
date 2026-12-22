@@ -25,7 +25,7 @@ def build_checklist(brief: ProductBrief) -> list[str]:
         items.append(f"The style is {brief.style}")
     if brief.extra_details:
         items.append(f"The image shows: {brief.extra_details}")
-    items +=["No people or hands appear in the image", "There is no text or logo in the image"]
+    items += ["No people or hands appear in the image", "There is no text or logo in the image"]
     return items
 
 

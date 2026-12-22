@@ -93,7 +93,7 @@ class SecondCriticRaises(FakeCritic):
 
 def test_second_critic_api_error_still_shows_the_first(env):
     # spec.md, "Second critic": if the second critic is unavailable, the first critic's result is still shown.
-    # Found by the reviewing agent on PR #7: an exception from the second call used to discard the first result.
+    # Found by the reviewing agent on PR #7: an exception in the second call used to discard the first.
     client, _, image_id = setup(env, {})
     critic = SecondCriticRaises({MAIN: [good(unmet=[REQS[1]])]})
     main.app.dependency_overrides[main.get_critic] = lambda: critic
